@@ -9,45 +9,50 @@
     margin: 0;
     height: 100vh;
     overflow: hidden;
-    font-family: 'Arial', sans-serif;
+    font-family: Arial, sans-serif;
     background: linear-gradient(135deg, #ff9a9e, #fad0c4);
   }
 
-  .container {
-    position: relative;
-    z-index: 10;
+  .center {
     height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
+    text-align: center;
   }
 
   .box {
     background: white;
     padding: 40px;
     border-radius: 20px;
-    text-align: center;
     box-shadow: 0 15px 30px rgba(0,0,0,0.25);
   }
 
   h1 {
     color: #ff4d6d;
-    margin-bottom: 30px;
+  }
+
+  input {
+    padding: 12px;
+    font-size: 18px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    width: 260px;
+    text-align: center;
   }
 
   button {
-    padding: 12px 28px;
+    margin-top: 20px;
+    padding: 12px 30px;
     font-size: 18px;
     border: none;
     border-radius: 10px;
     cursor: pointer;
-    transition: 0.2s;
   }
 
-  #yes {
+  #enterBtn, #yes {
     background: #ff4d6d;
     color: white;
-    margin-right: 20px;
   }
 
   #no {
@@ -55,95 +60,141 @@
     position: absolute;
   }
 
-  /* Floating hearts */
   .heart {
     position: absolute;
-    color: #ff4d6d;
-    font-size: 20px;
+    font-size: 24px;
     animation: float 6s linear infinite;
+    color: #ff4d6d;
   }
 
   @keyframes float {
-    0% {
-      transform: translateY(100vh) scale(0.5);
-      opacity: 1;
-    }
-    100% {
-      transform: translateY(-10vh) scale(1.2);
-      opacity: 0;
-    }
+    0% { transform: translateY(100vh); opacity: 1; }
+    100% { transform: translateY(-10vh); opacity: 0; }
+  }
+
+  .names {
+    font-size: 42px;
+    color: #ff4d6d;
+    animation: pop 1.5s ease-in-out infinite alternate;
+  }
+
+  @keyframes pop {
+    from { transform: scale(1); }
+    to { transform: scale(1.1); }
+  }
+
+  /* 💍 Ring animation */
+  .ring {
+    font-size: 80px;
+    animation: ringPop 1.5s ease-out;
+  }
+
+  @keyframes ringPop {
+    0% { transform: scale(0); }
+    100% { transform: scale(1); }
+  }
+
+  /* 🎆 Confetti */
+  .confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    animation: confetti 3s linear infinite;
+  }
+
+  @keyframes confetti {
+    0% { transform: translateY(-10vh) rotate(0); }
+    100% { transform: translateY(110vh) rotate(360deg); }
   }
 </style>
 </head>
 
 <body>
 
-<!-- Romantic music -->
-<audio autoplay loop>
-  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+<!-- 🎵 Romantic Song -->
+<audio id="romanticSong" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" type="audio/mpeg">
 </audio>
 
-<div class="container">
+<!-- NAME PAGE -->
+<div class="center" id="namePage">
   <div class="box">
-    <h1>Will you be my Valentine? 💘</h1>
-    <p>— From <b>Shubham</b> 💖</p>
+    <h1>What's your name? 💕</h1>
+    <input type="text" id="theirName" placeholder="Enter your name">
+    <br>
+    <button id="enterBtn" onclick="goNext()">Enter 💌</button>
+  </div>
+</div>
+
+<!-- QUESTION PAGE -->
+<div class="center" id="questionPage" style="display:none;">
+  <div class="box">
+    <h1 id="questionText"></h1>
     <br>
     <button id="yes" onclick="yesClicked()">Yes ❤️</button>
-    <button id="no" onclick="moveNo()" onmouseover="moveNo()" ontouchstart="moveNo()">No 💔</button>
+    <button id="no" onmouseover="moveNo()" ontouchstart="moveNo()">No 💔</button>
   </div>
 </div>
 
 <script>
+  const myName = "Shubham Jangra";               // 👈 your name
+  const whatsappNumber = "919050753534"; // 👈 her number with country code
+
+  let theirName = "";
   let noScale = 1;
+
+  function goNext() {
+    theirName = document.getElementById("theirName").value.trim();
+    if (!theirName) return alert("Please enter your name 💖");
+
+    document.getElementById("romanticSong").play();
+    namePage.style.display = "none";
+    questionPage.style.display = "flex";
+    questionText.innerText = `${theirName}, will you be my Valentine? 💘`;
+  }
 
   function moveNo() {
     const noBtn = document.getElementById("no");
-
-    const x = Math.random() * (window.innerWidth - 100);
-    const y = Math.random() * (window.innerHeight - 50);
-
-    noScale -= 0.08;
-    if (noScale < 0.3) noScale = 0.3;
-
-    noBtn.style.left = x + "px";
-    noBtn.style.top = y + "px";
-    noBtn.style.transform = "scale(" + noScale + ")";
+    noScale = Math.max(0.3, noScale - 0.08);
+    noBtn.style.left = Math.random() * (window.innerWidth - 120) + "px";
+    noBtn.style.top = Math.random() * (window.innerHeight - 60) + "px";
+    noBtn.style.transform = `scale(${noScale})`;
   }
 
   function yesClicked() {
+    const msg = `I said YES 💖🥰\n${myName} ❤️ ${theirName}`;
+    window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`);
+
     document.body.innerHTML = `
-      <div style="
-        height:100vh;
-        display:flex;
-        justify-content:center;
-        align-items:center;
-        background:linear-gradient(135deg,#ffdde1,#ee9ca7);
-        text-align:center;
-        font-family:Arial;">
+      <div class="center">
         <div>
-          <h1 style="color:#ff4d6d;font-size:42px;">
-            YAYYY!!! 💖🥰
-          </h1>
-          <p style="font-size:22px;">
-            Best decision ever 💕<br>
-            Happy Valentine’s Day 🌹
-          </p>
+          <div class="ring">💍</div>
+          <div class="names">${myName} ❤️ ${theirName}</div>
+          <p style="font-size:22px;">Forever Valentine 💕</p>
         </div>
       </div>
     `;
+
+    // ❤️ Floating hearts
+    setInterval(() => {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.innerHTML = "❤️";
+      heart.style.left = Math.random() * 100 + "vw";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 6000);
+    }, 300);
+
+    // 🎆 Confetti burst
+    for (let i = 0; i < 50; i++) {
+      const c = document.createElement("div");
+      c.className = "confetti";
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.background = `hsl(${Math.random()*360},100%,50%)`;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3000);
+    }
   }
-
-  // Create floating hearts
-  setInterval(() => {
-    const heart = document.createElement("div");
-    heart.className = "heart";
-    heart.innerHTML = "❤️";
-    heart.style.left = Math.random() * 100 + "vw";
-    heart.style.fontSize = Math.random() * 20 + 15 + "px";
-    document.body.appendChild(heart);
-
-    setTimeout(() => heart.remove(), 6000);
-  }, 300);
 </script>
 
 </body>
